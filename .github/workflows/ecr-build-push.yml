@@ -1,0 +1,191 @@
+# Build and push custom Horilla HR Docker images to AWS ECR.
+# Automatically creates the ECR repository if it does not already exist.
+#
+# Required GitHub repository configuration (Settings -> Secrets and variables -> Actions):
+#   Secrets (choose ONE auth method):
+#     Option A (Recommended - OIDC):
+#       - AWS_ROLE_ARN          : IAM Role ARN trusted by GitHub OIDC
+#     Option B (IAM User keys):
+#       - AWS_ACCESS_KEY_ID     : IAM user access key
+#       - AWS_SECRET_ACCESS_KEY : IAM user secret key
+#
+#   Variables (or Secrets):
+#     - AWS_REGION              : e.g. ap-south-1, us-east-1
+#     - ECR_REPOSITORY          : optional, defaults to "horilla-hrms"
+#     - DOCKER_PLATFORMS        : optional, defaults to "linux/amd64" (set "linux/arm64" for Graviton EC2)
+
+name: Build and Push to AWS ECR
+
+on:
+  push:
+    branches:
+      - main
+      - "custom/**"
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: "Optional extra image tag (e.g. 2.4.0-custom.1)"
+        required: false
+        default: ""
+      platforms:
+        description: "Target platforms (e.g. linux/amd64 or linux/arm64)"
+        required: false
+        default: "linux/amd64"
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: ecr-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-push:
+    name: Build & Push to ECR
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate configuration
+        id: config
+        env:
+          CFG_REGION: ${{ vars.AWS_REGION || secrets.AWS_REGION }}
+          CFG_REPO: ${{ vars.ECR_REPOSITORY || secrets.ECR_REPOSITORY || 'horilla-hrms' }}
+          CFG_PLATFORMS: ${{ inputs.platforms || vars.DOCKER_PLATFORMS || 'linux/amd64' }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CFG_REGION" ]; then
+            echo "::error::AWS_REGION is not set. Add AWS_REGION in GitHub repository Variables or Secrets."
+            exit 1
+          fi
+          echo "aws_region=$CFG_REGION" >> "$GITHUB_OUTPUT"
+          echo "ecr_repository=$CFG_REPO" >> "$GITHUB_OUTPUT"
+          echo "platforms=$CFG_PLATFORMS" >> "$GITHUB_OUTPUT"
+          echo "build_date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          echo "app_version=$(python3 -c 'import horilla; print(horilla.__version__)')" >> "$GITHUB_OUTPUT"
+
+      - name: Configure AWS credentials (OIDC)
+        if: ${{ secrets.AWS_ROLE_ARN != '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ steps.config.outputs.aws_region }}
+
+      - name: Configure AWS credentials (Access Keys)
+        if: ${{ secrets.AWS_ROLE_ARN == '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ steps.config.outputs.aws_region }}
+
+      - name: Ensure ECR repository exists
+        env:
+          ECR_REPOSITORY: ${{ steps.config.outputs.ecr_repository }}
+        run: |
+          set -euo pipefail
+          if aws ecr describe-repositories --repository-names "$ECR_REPOSITORY" >/dev/null 2>&1; then
+            echo "ECR repository '$ECR_REPOSITORY' already exists."
+          else
+            echo "Creating ECR repository '$ECR_REPOSITORY'..."
+            aws ecr create-repository \
+              --repository-name "$ECR_REPOSITORY" \
+              --image-scanning-configuration scanOnPush=true \
+              --encryption-configuration encryptionType=AES256
+
+            # Keep storage costs low: expire untagged layers after 1 day and keep last 10 images
+            aws ecr put-lifecycle-policy \
+              --repository-name "$ECR_REPOSITORY" \
+              --lifecycle-policy-text '{
+                "rules": [
+                  {
+                    "rulePriority": 1,
+                    "description": "Expire untagged images older than 1 day",
+                    "selection": {
+                      "tagStatus": "untagged",
+                      "countType": "sinceImagePushed",
+                      "countUnit": "days",
+                      "countNumber": 1
+                    },
+                    "action": { "type": "expire" }
+                  },
+                  {
+                    "rulePriority": 2,
+                    "description": "Keep only the most recent 10 images",
+                    "selection": {
+                      "tagStatus": "any",
+                      "countType": "imageCountMoreThan",
+                      "countNumber": 10
+                    },
+                    "action": { "type": "expire" }
+                  }
+                ]
+              }' || echo "::warning::Could not apply ECR lifecycle policy (missing ecr:PutLifecyclePolicy); continuing."
+          fi
+
+      - name: Log in to Amazon ECR
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Set up QEMU (if multi-arch or arm64)
+        if: ${{ contains(steps.config.outputs.platforms, 'arm64') }}
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Extract Docker metadata (tags & labels)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.login-ecr.outputs.registry }}/${{ steps.config.outputs.ecr_repository }}
+          tags: |
+            type=sha,prefix=sha-
+            type=ref,event=branch
+            type=ref,event=tag
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value=${{ inputs.image_tag }},enable=${{ inputs.image_tag != '' }}
+
+      - name: Build and push image to ECR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          push: true
+          platforms: ${{ steps.config.outputs.platforms }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VERSION=${{ steps.config.outputs.app_version }}
+            VCS_REF=${{ github.sha }}
+            BUILD_DATE=${{ steps.config.outputs.build_date }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Write deployment summary
+        env:
+          IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ steps.config.outputs.ecr_repository }}
+        run: |
+          {
+            echo "### AWS ECR Image Published"
+            echo ""
+            echo "**Repository:** \`${IMAGE_URI}\`"
+            echo "**Platforms:** \`${{ steps.config.outputs.platforms }}\`"
+            echo "**Immutable SHA tag:** \`${IMAGE_URI}:sha-${GITHUB_SHA::7}\`"
+            echo ""
+            echo "**Deploy on EC2:**"
+            echo '```bash'
+            echo "./docker/deploy-ecr.sh ${IMAGE_URI}:sha-${GITHUB_SHA::7}"
+            echo '```'
+            echo ""
+            echo "**All pushed tags:**"
+            echo '```'
+            echo "${{ steps.meta.outputs.tags }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

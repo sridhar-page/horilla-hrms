@@ -1,0 +1,24 @@
+# AWS ECR image overlay for Horilla HR production deployments.
+#
+# Replaces local `build: .` on `web` and `scheduler` with a pre-built image
+# from AWS ECR while keeping `db`, `redis`, `nginx`, `.env`, and all existing
+# Docker volumes (`postgres_data`, `media`, `staticfiles`, `redis_data`) intact.
+#
+# Usage:
+#   export HORILLA_IMAGE=<account>.dkr.ecr.<region>.amazonaws.com/horilla-hrms:sha-xxxxxxx
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.ecr.yml pull web scheduler
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.ecr.yml up -d --no-deps web scheduler
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml -f docker-compose.ecr.yml restart nginx
+#
+# Or run: ./docker/deploy-ecr.sh <ecr-image-uri-with-tag>
+#
+# Requires Docker Compose v2.24+ (!reset merge, already required by docker-compose.prod.yml).
+
+services:
+  web:
+    image: ${HORILLA_IMAGE:?Set HORILLA_IMAGE in .env or environment (e.g. 123456789012.dkr.ecr.ap-south-1.amazonaws.com/horilla-hrms:sha-abc1234)}
+    build: !reset
+
+  scheduler:
+    image: ${HORILLA_IMAGE:?Set HORILLA_IMAGE in .env or environment}
+    build: !reset
