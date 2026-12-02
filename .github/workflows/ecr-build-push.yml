@@ -58,10 +58,21 @@ jobs:
           CFG_REGION: ${{ vars.AWS_REGION || secrets.AWS_REGION }}
           CFG_REPO: ${{ vars.ECR_REPOSITORY || secrets.ECR_REPOSITORY || 'horilla-hrms' }}
           CFG_PLATFORMS: ${{ inputs.platforms || vars.DOCKER_PLATFORMS || 'linux/amd64' }}
+          CFG_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+          CFG_ACCESS_KEY: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          CFG_SECRET_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: |
           set -euo pipefail
           if [ -z "$CFG_REGION" ]; then
             echo "::error::AWS_REGION is not set. Add AWS_REGION in GitHub repository Variables or Secrets."
+            exit 1
+          fi
+          if [ -n "$CFG_ROLE_ARN" ]; then
+            echo "auth_mode=oidc" >> "$GITHUB_OUTPUT"
+          elif [ -n "$CFG_ACCESS_KEY" ] && [ -n "$CFG_SECRET_KEY" ]; then
+            echo "auth_mode=keys" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::AWS credentials are missing. Set either AWS_ROLE_ARN (OIDC) or both AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY in GitHub Secrets."
             exit 1
           fi
           echo "aws_region=$CFG_REGION" >> "$GITHUB_OUTPUT"
@@ -71,14 +82,14 @@ jobs:
           echo "app_version=$(python3 -c 'import horilla; print(horilla.__version__)')" >> "$GITHUB_OUTPUT"
 
       - name: Configure AWS credentials (OIDC)
-        if: ${{ secrets.AWS_ROLE_ARN != '' }}
+        if: ${{ steps.config.outputs.auth_mode == 'oidc' }}
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ steps.config.outputs.aws_region }}
 
       - name: Configure AWS credentials (Access Keys)
-        if: ${{ secrets.AWS_ROLE_ARN == '' }}
+        if: ${{ steps.config.outputs.auth_mode == 'keys' }}
         uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
