@@ -50,7 +50,7 @@
                         {{ work_form.department_id.errors }}
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-color-600 mb-1" for="id_job_position_id">{% trans "Job Position" %}</label>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="id_job_position_id">{% trans "Designation (Job Position)" %}</label>
                         {{ work_form.job_position_id|add_class:"emp-input w-full h-9 px-3 text-xs border border-secondary-200 rounded-md bg-white text-dark-500" }}
                         {{ work_form.job_position_id.errors }}
                     </div>
@@ -68,6 +68,10 @@
                     {% trans "Employment Details" %}
                 </h3>
                 <div class="grid grid-cols-3 gap-x-4 gap-y-2 emp-grid-3 px-3 py-3">
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1">{% trans "Employee ID" %}</label>
+                        <input type="text" disabled value="{{ employee.badge_id|default:'-' }}" class="emp-input w-full h-9 px-3 text-xs border border-secondary-200 rounded-md bg-secondary-50 text-dark-300 cursor-not-allowed">
+                    </div>
                     <div>
                         <label class="block text-xs font-medium text-color-600 mb-1" for="id_work_type_id">{% trans "Work Type" %}</label>
                         {{ work_form.work_type_id|add_class:"emp-input w-full h-9 px-3 text-xs border border-secondary-200 rounded-md bg-white text-dark-500" }}
@@ -103,7 +107,7 @@
                         {{ work_form.reporting_manager_id.errors }}
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-color-600 mb-1" for="id_location">{% trans "Work Location" %}</label>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="id_location">{% trans "Current Location" %}</label>
                         {{ work_form.location|add_class:"emp-input w-full h-9 px-3 text-xs border border-secondary-200 rounded-md bg-white text-dark-500" }}
                         {{ work_form.location.errors }}
                     </div>
@@ -122,7 +126,7 @@
                 </h3>
                 <div class="grid grid-cols-3 gap-x-4 gap-y-2 emp-grid-3 px-3 py-3">
                     <div>
-                        <label class="block text-xs font-medium text-color-600 mb-1" for="id_email">{% trans "Work Email" %}</label>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="id_email">{% trans "Email ID (Work Email)" %}</label>
                         {{ work_form.email|add_class:"emp-input w-full h-9 px-3 text-xs border border-secondary-200 rounded-md bg-white text-dark-500" }}
                         {{ work_form.email.errors }}
                     </div>
@@ -132,7 +136,7 @@
                         {{ work_form.mobile.errors }}
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-color-600 mb-1" for="id_date_joining">{% trans "Joining Date" %}</label>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="id_date_joining">{% trans "DOJ (Date of Joining)" %}</label>
                         {{ work_form.date_joining|add_class:"emp-input w-full h-9 px-3 text-xs border border-secondary-200 rounded-md bg-white text-dark-500" }}
                         {{ work_form.date_joining.errors }}
                     </div>
@@ -178,6 +182,69 @@
                 </div>
                 {% endwith %}
                 {% endwith %}
+            </div>
+
+            <!-- Experience & Compensation History -->
+            <div class="border border-[#ebebeb] rounded-md mb-5">
+                <h3 class="text-sm font-semibold bg-[#f3f3f3] px-3 py-3 text-[#333] flex items-center justify-between gap-2 flex-wrap rounded-t-md">
+                    {% trans "Experience & Compensation History" %}
+                </h3>
+                <div class="grid grid-cols-3 gap-x-4 gap-y-2 emp-grid-3 px-3 py-3">
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ employment_extra_form.total_experience.id_for_label }}">{% trans "Total Exp" %}</label>
+                        {{ employment_extra_form.total_experience }}
+                        {{ employment_extra_form.total_experience.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ employment_extra_form.t24_experience.id_for_label }}">{% trans "T24 Exp" %}</label>
+                        {{ employment_extra_form.t24_experience }}
+                        {{ employment_extra_form.t24_experience.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ employment_extra_form.exp_in_page.id_for_label }}">{% trans "Exp. In Page" %}</label>
+                        {{ employment_extra_form.exp_in_page }}
+                        {{ employment_extra_form.exp_in_page.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ employment_extra_form.current_salary.id_for_label }}">{% trans "Current Salary" %}</label>
+                        {{ employment_extra_form.current_salary }}
+                        {{ employment_extra_form.current_salary.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ employment_extra_form.previous_salary.id_for_label }}">{% trans "Previous Salary" %}</label>
+                        {{ employment_extra_form.previous_salary }}
+                        {{ employment_extra_form.previous_salary.errors }}
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ employment_extra_form.previous_employment.id_for_label }}">{% trans "Previous Employment" %}</label>
+                        {{ employment_extra_form.previous_employment }}
+                        {{ employment_extra_form.previous_employment.errors }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Client & Project Assignment -->
+            <div class="border border-[#ebebeb] rounded-md mb-5">
+                <h3 class="text-sm font-semibold bg-[#f3f3f3] px-3 py-3 text-[#333] flex items-center justify-between gap-2 flex-wrap rounded-t-md">
+                    {% trans "Client & Project Details" %}
+                </h3>
+                <div class="grid grid-cols-3 gap-x-4 gap-y-2 emp-grid-3 px-3 py-3">
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ employment_extra_form.client_name.id_for_label }}">{% trans "Client" %}</label>
+                        {{ employment_extra_form.client_name }}
+                        {{ employment_extra_form.client_name.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ employment_extra_form.client_location.id_for_label }}">{% trans "Client Location" %}</label>
+                        {{ employment_extra_form.client_location }}
+                        {{ employment_extra_form.client_location.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ employment_extra_form.project_duration.id_for_label }}">{% trans "Duration of the Project" %}</label>
+                        {{ employment_extra_form.project_duration }}
+                        {{ employment_extra_form.project_duration.errors }}
+                    </div>
+                </div>
             </div>
 
             <!-- Action Buttons -->

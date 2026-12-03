@@ -227,6 +227,7 @@ class EmployeeForm(ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        self.fields["badge_id"].label = _("Employee ID")
         self.fields["email"].widget.attrs["autocomplete"] = "email"
         self.fields["phone"].widget.attrs["autocomplete"] = "phone"
         self.fields["address"].widget.attrs["autocomplete"] = "address"
@@ -336,10 +337,10 @@ class EmployeeForm(ModelForm):
                 pk=self.instance.pk if self.instance else None
             )
             if queryset.exists():
-                raise forms.ValidationError(_("Badge ID must be unique."))
+                raise forms.ValidationError(_("Employee ID must be unique."))
             if not re.search(r"\d", badge_id):
                 raise forms.ValidationError(
-                    _("Badge ID must contain at least one digit.")
+                    _("Employee ID must contain at least one digit.")
                 )
         return badge_id
 

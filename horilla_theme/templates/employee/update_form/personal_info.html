@@ -33,7 +33,7 @@
                         </h3>
                         <div class="grid grid-cols-3 gap-x-4 gap-y-2 emp-grid-3 px-3 py-3">
                             <div>
-                                <label class="block text-xs font-medium text-color-600 mb-1" for="id_badge_id">{% trans "Badge ID" %}</label>
+                                <label class="block text-xs font-medium text-color-600 mb-1" for="id_badge_id">{% trans "Employee ID" %}</label>
                                 {{ form.badge_id|add_class:"emp-input w-full h-9 px-3 text-xs border border-secondary-200 rounded-md bg-white text-dark-500" }}
                                 {{ form.badge_id.errors }}
                             </div>
@@ -117,6 +117,16 @@
                                 {{ form.dob.errors }}
                             </div>
                             <div>
+                                <label class="block text-xs font-medium text-color-600 mb-1" for="{{ personal_extra_form.nationality.id_for_label }}">{% trans "Nationality" %}</label>
+                                {{ personal_extra_form.nationality }}
+                                {{ personal_extra_form.nationality.errors }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-color-600 mb-1" for="{{ personal_extra_form.father_name.id_for_label }}">{% trans "Father's Name" %}</label>
+                                {{ personal_extra_form.father_name }}
+                                {{ personal_extra_form.father_name.errors }}
+                            </div>
+                            <div>
                                 <label class="block text-xs font-medium text-color-600 mb-1" for="id_qualification">{% trans "Qualification" %}</label>
                                 {{ form.qualification|add_class:"emp-input w-full h-9 px-3 text-xs border border-secondary-200 rounded-md bg-white text-dark-500" }}
                                 {{ form.qualification.errors }}
@@ -159,6 +169,30 @@
                                 <label class="block text-xs font-medium text-color-600 mb-1" for="id_emergency_contact_relation">{% trans "Emergency Contact Relation" %}</label>
                                 {{ form.emergency_contact_relation|add_class:"emp-input w-full h-9 px-3 text-xs border border-secondary-200 rounded-md bg-white text-dark-500" }}
                                 {{ form.emergency_contact_relation.errors }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statutory -->
+                    <div class="border border-[#ebebeb] rounded-md mb-5">
+                        <h3 class="text-sm font-semibold bg-[#f3f3f3] px-3 py-3 text-[#333] flex items-center justify-between gap-2 flex-wrap rounded-t-md">
+                            {% trans "Statutory" %}
+                        </h3>
+                        <div class="grid grid-cols-3 gap-x-4 gap-y-2 emp-grid-3 px-3 py-3">
+                            <div>
+                                <label class="block text-xs font-medium text-color-600 mb-1" for="{{ statutory_form.insurance.id_for_label }}">{% trans "Insurance" %}</label>
+                                {{ statutory_form.insurance }}
+                                {{ statutory_form.insurance.errors }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-color-600 mb-1" for="{{ statutory_form.pf_number.id_for_label }}">{% trans "PF" %}</label>
+                                {{ statutory_form.pf_number }}
+                                {{ statutory_form.pf_number.errors }}
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-color-600 mb-1" for="{{ statutory_form.uan_number.id_for_label }}">{% trans "UAN" %}</label>
+                                {{ statutory_form.uan_number }}
+                                {{ statutory_form.uan_number.errors }}
                             </div>
                         </div>
                     </div>

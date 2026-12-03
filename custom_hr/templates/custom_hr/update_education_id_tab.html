@@ -1,0 +1,141 @@
+{% load i18n widget_tweaks %}
+
+<div class="oh-general__tab-target{% if active_tab and active_tab != 'education_id' %} d-none{% endif %}" id="education_id">
+    <div class="bg-white rounded-2xl shadow-card px-6 py-5">
+        <form
+            method="post"
+            hx-post="{% url 'employee-view-update' obj_id %}"
+            hx-target="#employee-update-form-root"
+            hx-swap="outerHTML"
+            {% if not container_mode %}
+                hx-push-url="{% url 'employee-view-update' obj_id %}"
+            {% endif %}
+            action="{% url 'employee-view-update' obj_id %}"
+            id="employeeUpdateEducationIdForm"
+        >
+            <input type="hidden" name="form" value="education_id">
+            {% csrf_token %}
+            {% if container_mode %}<input type="hidden" name="container" value="true">{% endif %}
+
+            {{ education_form.non_field_errors }}
+            {{ id_proof_form.non_field_errors }}
+
+            <!-- Education -->
+            <div class="border border-[#ebebeb] rounded-md mb-5">
+                <h3 class="text-sm font-semibold bg-[#f3f3f3] px-3 py-3 text-[#333] flex items-center justify-between gap-2 flex-wrap rounded-t-md">
+                    {% trans "Education" %}
+                </h3>
+                <div class="grid grid-cols-2 gap-x-4 gap-y-2 emp-grid-2 px-3 py-3">
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ education_form.school.id_for_label }}">{% trans "School" %}</label>
+                        {{ education_form.school }}
+                        {{ education_form.school.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ education_form.secondary_school.id_for_label }}">{% trans "Secondary School" %}</label>
+                        {{ education_form.secondary_school }}
+                        {{ education_form.secondary_school.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ education_form.ug.id_for_label }}">{% trans "UG" %}</label>
+                        {{ education_form.ug }}
+                        {{ education_form.ug.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ education_form.pg.id_for_label }}">{% trans "PG" %}</label>
+                        {{ education_form.pg }}
+                        {{ education_form.pg.errors }}
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ education_form.certifications.id_for_label }}">{% trans "Certifications" %}</label>
+                        {{ education_form.certifications }}
+                        {{ education_form.certifications.errors }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ID Proof -->
+            <div class="border border-[#ebebeb] rounded-md mb-5">
+                <h3 class="text-sm font-semibold bg-[#f3f3f3] px-3 py-3 text-[#333] flex items-center justify-between gap-2 flex-wrap rounded-t-md">
+                    {% trans "ID Proof" %}
+                </h3>
+                <div class="grid grid-cols-3 gap-x-4 gap-y-2 emp-grid-3 px-3 py-3">
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ id_proof_form.aadhaar_number.id_for_label }}">{% trans "Aadhaar" %}</label>
+                        {{ id_proof_form.aadhaar_number }}
+                        {{ id_proof_form.aadhaar_number.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ id_proof_form.pan_number.id_for_label }}">{% trans "PAN" %}</label>
+                        {{ id_proof_form.pan_number }}
+                        {{ id_proof_form.pan_number.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ id_proof_form.passport_number.id_for_label }}">{% trans "Passport Number" %}</label>
+                        {{ id_proof_form.passport_number }}
+                        {{ id_proof_form.passport_number.errors }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passport Details -->
+            <div class="border border-[#ebebeb] rounded-md mb-5">
+                <h3 class="text-sm font-semibold bg-[#f3f3f3] px-3 py-3 text-[#333] flex items-center justify-between gap-2 flex-wrap rounded-t-md">
+                    {% trans "Passport Details" %}
+                </h3>
+                <div class="grid grid-cols-3 gap-x-4 gap-y-2 emp-grid-3 px-3 py-3">
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ id_proof_form.passport_first_name.id_for_label }}">{% trans "First Name" %}</label>
+                        {{ id_proof_form.passport_first_name }}
+                        {{ id_proof_form.passport_first_name.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ id_proof_form.passport_last_name.id_for_label }}">{% trans "Last Name" %}</label>
+                        {{ id_proof_form.passport_last_name }}
+                        {{ id_proof_form.passport_last_name.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ id_proof_form.passport_nationality.id_for_label }}">{% trans "Nationality" %}</label>
+                        {{ id_proof_form.passport_nationality }}
+                        {{ id_proof_form.passport_nationality.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ id_proof_form.passport_dob.id_for_label }}">{% trans "DOB" %}</label>
+                        {{ id_proof_form.passport_dob }}
+                        {{ id_proof_form.passport_dob.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ id_proof_form.passport_place_of_birth.id_for_label }}">{% trans "Place of Birth" %}</label>
+                        {{ id_proof_form.passport_place_of_birth }}
+                        {{ id_proof_form.passport_place_of_birth.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ id_proof_form.passport_place_of_issue.id_for_label }}">{% trans "Place of Issue" %}</label>
+                        {{ id_proof_form.passport_place_of_issue }}
+                        {{ id_proof_form.passport_place_of_issue.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ id_proof_form.passport_date_of_issue.id_for_label }}">{% trans "Date of Issue" %}</label>
+                        {{ id_proof_form.passport_date_of_issue }}
+                        {{ id_proof_form.passport_date_of_issue.errors }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-color-600 mb-1" for="{{ id_proof_form.passport_date_of_expiry.id_for_label }}">{% trans "Date of Expiry" %}</label>
+                        {{ id_proof_form.passport_date_of_expiry }}
+                        {{ id_proof_form.passport_date_of_expiry.errors }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-end gap-3 mt-5 pt-4 border-t border-secondary-100">
+                <a href="{% url 'employee-view' %}?view=list" class="px-6 py-2 border border-secondary-200 rounded-lg text-sm font-medium text-color-600 hover:bg-secondary-50 no-underline transition-colors">
+                    {% trans "Cancel" %}
+                </a>
+                <button type="submit" class="px-6 py-2 bg-primary-600 rounded-lg text-sm font-medium text-white hover:bg-primary-700 transition-colors shadow-sm">
+                    {% trans "Save" %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

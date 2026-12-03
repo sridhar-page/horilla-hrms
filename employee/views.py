@@ -48,6 +48,11 @@ from accessibility.methods import update_employee_accessibility_cache
 from accessibility.middlewares import ACCESSIBILITY_CACHE_USER_KEYS
 from accessibility.models import DefaultAccessibility
 from base.backends import ConfiguredEmailBackend
+from custom_hr.forms import (
+    build_employee_extension_forms,
+    save_extension_form,
+)
+from custom_hr.models import get_employee_extensions
 from base.forms import ModelForm
 from base.import_template_data import import_template_frame, write_import_xlsx
 from base.methods import (
@@ -418,6 +423,10 @@ def about_tab(request, pk, **kwargs):
     )
     bank_details = EmployeeBankDetails.objects.filter(employee_id=employee).first()
     work_info = EmployeeWorkInformation.objects.filter(employee_id=employee).first()
+    can_view_sensitive = (
+        request.user.has_perm("employee.view_employee")
+        or request.user == employee.employee_user_id
+    )
     return render(
         request,
         "tabs/personal_tab.html",
@@ -427,6 +436,8 @@ def about_tab(request, pk, **kwargs):
             "contracts": contracts,
             "bank_details": bank_details,
             "work_info": work_info,
+            "can_view_sensitive": can_view_sensitive,
+            **get_employee_extensions(employee),
         },
     )
 
@@ -1649,11 +1660,18 @@ def employee_view_new(request):
     form = EmployeeForm()
     work_form = EmployeeWorkInformationForm()
     bank_form = EmployeeBankDetailsForm()
+    ext_forms = build_employee_extension_forms(None)
     filter_obj = EmployeeFilter(queryset=Employee.objects.all())
     return render(
         request,
         "employee/create_form/form_view.html",
-        {"form": form, "work_form": work_form, "bank_form": bank_form, "f": filter_obj},
+        {
+            "form": form,
+            "work_form": work_form,
+            "bank_form": bank_form,
+            "f": filter_obj,
+            **ext_forms,
+        },
     )
 
 
@@ -1742,26 +1760,54 @@ def employee_view_update(request, obj_id, **kwargs):
         bank_form = EmployeeBankDetailsForm(
             instance=EmployeeBankDetails.objects.filter(employee_id=employee).first()
         )
+        submitted_form = request.POST.get("form", "") if request.POST else ""
+        ext_forms = build_employee_extension_forms(
+            employee,
+            data=request.POST if request.POST else None,
+            active_group=submitted_form,
+        )
         if request.POST:
-            if request.POST.get("form") == "personal":
+            if submitted_form == "personal":
                 form = EmployeeForm(request.POST, instance=employee)
-                if form.is_valid():
-                    form.save()
+                personal_extra_form = ext_forms["personal_extra_form"]
+                statutory_form = ext_forms["statutory_form"]
+                if (
+                    form.is_valid()
+                    and personal_extra_form.is_valid()
+                    and statutory_form.is_valid()
+                ):
+                    with transaction.atomic():
+                        form.save()
+                        save_extension_form(personal_extra_form, employee)
+                        save_extension_form(statutory_form, employee)
                     messages.success(
                         request, _("Employee personal information updated.")
                     )
-            elif request.POST.get("form") == "work":
+            elif submitted_form == "education_id":
+                education_form = ext_forms["education_form"]
+                id_proof_form = ext_forms["id_proof_form"]
+                if education_form.is_valid() and id_proof_form.is_valid():
+                    with transaction.atomic():
+                        save_extension_form(education_form, employee)
+                        save_extension_form(id_proof_form, employee)
+                    messages.success(
+                        request, _("Employee education & ID proof details updated.")
+                    )
+            elif submitted_form == "work":
                 instance = EmployeeWorkInformation.objects.filter(
                     employee_id=employee
                 ).first()
                 work_form = EmployeeWorkInformationUpdateForm(
                     request.POST, instance=instance
                 )
-                if work_form.is_valid():
-                    instance = work_form.save(commit=False)
-                    instance.employee_id = employee
-                    instance.save()
-                    instance.tags.set(request.POST.getlist("tags"))
+                employment_extra_form = ext_forms["employment_extra_form"]
+                if work_form.is_valid() and employment_extra_form.is_valid():
+                    with transaction.atomic():
+                        instance = work_form.save(commit=False)
+                        instance.employee_id = employee
+                        instance.save()
+                        instance.tags.set(request.POST.getlist("tags"))
+                        save_extension_form(employment_extra_form, employee)
                     notify.send(
                         request.user.employee_get,
                         recipient=instance.employee_id.employee_user_id,
@@ -1775,7 +1821,7 @@ def employee_view_update(request, obj_id, **kwargs):
                 #         employee_id=employee
                 #     ).first()
                 # )
-            elif request.POST.get("form") == "bank":
+            elif submitted_form == "bank":
                 instance = EmployeeBankDetails.objects.filter(
                     employee_id=employee
                 ).first()
@@ -1817,13 +1863,16 @@ def employee_view_update(request, obj_id, **kwargs):
         )
         submitted_form = request.POST.get("form", "") if request.POST else ""
         active_tab = (
-            submitted_form if submitted_form in ("personal", "work", "bank") else ""
+            submitted_form
+            if submitted_form in ("personal", "education_id", "work", "bank")
+            else ""
         )
         response = render(
             request,
             template_name,
             {
                 "obj_id": obj_id,
+                "employee": employee,
                 "form": form,
                 "work_form": work_form,
                 "bank_form": bank_form,
@@ -1831,6 +1880,7 @@ def employee_view_update(request, obj_id, **kwargs):
                 "container_mode": container_mode,
                 "active_tab": active_tab,
                 "back_url": back_url,
+                **ext_forms,
             },
         )
         return response
@@ -1968,8 +2018,20 @@ def employee_create_update_personal_info(request, obj_id=None):
         return handle_no_permission(request)
     employee = Employee.objects.filter(id=obj_id).first()
     form = EmployeeForm(request.POST, request.FILES, instance=employee)
-    if form.is_valid():
-        form.save()
+    ext_forms = build_employee_extension_forms(
+        employee, data=request.POST, active_group="personal"
+    )
+    personal_extra_form = ext_forms["personal_extra_form"]
+    statutory_form = ext_forms["statutory_form"]
+    if (
+        form.is_valid()
+        and personal_extra_form.is_valid()
+        and statutory_form.is_valid()
+    ):
+        with transaction.atomic():
+            form.save()
+            save_extension_form(personal_extra_form, form.instance)
+            save_extension_form(statutory_form, form.instance)
         if obj_id is None:
             # Saving an employee creates an empty work information row; put the
             # company the user is working in on it (None when "All companies"
@@ -2019,6 +2081,8 @@ def employee_create_update_personal_info(request, obj_id=None):
             "employee/create_form/form_view.html",
             {
                 "form": form,
+                "personal_extra_form": personal_extra_form,
+                "statutory_form": statutory_form,
             },
         )
     errors = "\n".join(

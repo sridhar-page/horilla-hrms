@@ -27,6 +27,18 @@
                             </dd>
                         </div>
                         <div class="flex items-baseline justify-between gap-3 py-2">
+                            <dt class="text-sm font-medium text-color-600">{% trans "Nationality" %}</dt>
+                            <dd class="text-right text-sm {% if personal_extra.nationality %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                {{ personal_extra.nationality|default:_("Not set") }}
+                            </dd>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-3 py-2">
+                            <dt class="text-sm font-medium text-color-600">{% trans "Father's Name" %}</dt>
+                            <dd class="text-right text-sm {% if personal_extra.father_name %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                {{ personal_extra.father_name|default:_("Not set") }}
+                            </dd>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-3 py-2">
                             <dt class="text-sm font-medium text-color-600">{% trans "Qualification" %}</dt>
                             <dd class="text-right text-sm {% if employee.qualification %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
                                 {{ employee.qualification|default:_("Not set") }}
@@ -37,6 +49,18 @@
                             <dd class="text-right text-sm {% if employee.experience %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
                                 {% if employee.experience %}{{ employee.experience }}
                                     {% trans "years" %}{% else %}{% trans "Not set" %}{% endif %}
+                            </dd>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-3 py-2">
+                            <dt class="text-sm font-medium text-color-600">{% trans "Marital Status" %}</dt>
+                            <dd class="text-right text-sm {% if employee.marital_status %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                {{ employee.get_marital_status_display|default:_("Not set") }}
+                            </dd>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-3 py-2">
+                            <dt class="text-sm font-medium text-color-600">{% trans "Children" %}</dt>
+                            <dd class="text-right text-sm {% if employee.children is not None %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                {% if employee.children is not None %}{{ employee.children }}{% else %}{% trans "Not set" %}{% endif %}
                             </dd>
                         </div>
                     </dl>
@@ -101,6 +125,34 @@
                         </div>
                     </dl>
                 </div>
+
+                {% if can_view_sensitive %}
+                    <div class="px-3 py-3">
+                        <p class="mb-1.5 text-xxs font-semibold uppercase tracking-wide text-dark-100">
+                            {% trans "Statutory" %}
+                        </p>
+                        <dl>
+                            <div class="flex items-baseline justify-between gap-3 py-2">
+                                <dt class="text-sm font-medium text-color-600">{% trans "Insurance" %}</dt>
+                                <dd class="text-right text-sm {% if statutory.insurance %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                    {{ statutory.insurance|default:_("Not set") }}
+                                </dd>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-3 py-2">
+                                <dt class="text-sm font-medium text-color-600">{% trans "PF" %}</dt>
+                                <dd class="text-right text-sm {% if statutory.pf_number %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                    {{ statutory.pf_number|default:_("Not set") }}
+                                </dd>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-3 py-2">
+                                <dt class="text-sm font-medium text-color-600">{% trans "UAN" %}</dt>
+                                <dd class="text-right text-sm {% if statutory.uan_number %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                    {{ statutory.uan_number|default:_("Not set") }}
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+                {% endif %}
             </div>
         </div>
     </section>
@@ -263,7 +315,7 @@
                                 </dd>
                             </div>
                             <div class="flex items-baseline justify-between gap-3 py-2">
-                                <dt class="text-sm font-medium text-color-600">{% trans "Work Location" %}</dt>
+                                <dt class="text-sm font-medium text-color-600">{% trans "Current Location" %}</dt>
                                 <dd class="text-right text-sm {% if work_info.location %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
                                     {{ work_info.location|default:_("Not set") }}
                                 </dd>
@@ -277,7 +329,7 @@
                         </dl>
                         <dl>
                             <div class="flex items-baseline justify-between gap-3 py-2">
-                                <dt class="text-sm font-medium text-color-600">{% trans "Job Position" %}</dt>
+                                <dt class="text-sm font-medium text-color-600">{% trans "Designation" %}</dt>
                                 <dd class="text-right {% if work_info.job_position_id %}{% if not perms.base.view_jobposition %}text-sm font-medium text-dark-500{% endif %}{% else %}text-sm italic text-dark-100{% endif %}">
                                     {% if work_info.job_position_id %}
                                         {% if perms.base.view_jobposition %}
@@ -417,9 +469,21 @@
                                 </dd>
                             </div>
                             <div class="flex items-baseline justify-between gap-3 py-2">
-                                <dt class="text-sm font-medium text-color-600">{% trans "Joining Date" %}</dt>
+                                <dt class="text-sm font-medium text-color-600">{% trans "DOJ (Joining Date)" %}</dt>
                                 <dd class="text-right text-sm dateformat_changer {% if work_info.date_joining %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
                                     {{ work_info.date_joining|default:_("Not set") }}
+                                </dd>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-3 py-2">
+                                <dt class="text-sm font-medium text-color-600">{% trans "Employee ID" %}</dt>
+                                <dd class="text-right text-sm {% if employee.badge_id %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                    {{ employee.badge_id|default:_("Not set") }}
+                                </dd>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-3 py-2">
+                                <dt class="text-sm font-medium text-color-600">{% trans "Email ID" %}</dt>
+                                <dd class="text-right text-sm {% if work_info.email or employee.email %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                    {{ work_info.email|default:employee.email|default:_("Not set") }}
                                 </dd>
                             </div>
                             <div class="flex items-start justify-between gap-3 py-2">
@@ -441,9 +505,215 @@
                             </div>
                         </dl>
                     </div>
+
+                    <div class="mt-3 border-t border-secondary-100 pt-3">
+                        <p class="mb-1.5 text-xxs font-semibold uppercase tracking-wide text-dark-100">
+                            {% trans "Experience, Compensation & Client Details" %}
+                        </p>
+                        <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                            <dl>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Total Exp" %}</dt>
+                                    <dd class="text-right text-sm {% if employment_extra.total_experience %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ employment_extra.total_experience|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "T24 Exp" %}</dt>
+                                    <dd class="text-right text-sm {% if employment_extra.t24_experience %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ employment_extra.t24_experience|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Exp. In Page" %}</dt>
+                                    <dd class="text-right text-sm {% if employment_extra.exp_in_page %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ employment_extra.exp_in_page|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Previous Employment" %}</dt>
+                                    <dd class="text-right text-sm {% if employment_extra.previous_employment %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ employment_extra.previous_employment|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                            </dl>
+                            <dl>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Current Salary" %}</dt>
+                                    <dd class="text-right text-sm {% if can_view_sensitive and employment_extra.current_salary is not None %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {% if can_view_sensitive %}
+                                            {{ employment_extra.current_salary|default:_("Not set") }}
+                                        {% else %}
+                                            <span class="text-sm font-medium text-dark-500">**********</span>
+                                        {% endif %}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Previous Salary" %}</dt>
+                                    <dd class="text-right text-sm {% if can_view_sensitive and employment_extra.previous_salary is not None %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {% if can_view_sensitive %}
+                                            {{ employment_extra.previous_salary|default:_("Not set") }}
+                                        {% else %}
+                                            <span class="text-sm font-medium text-dark-500">**********</span>
+                                        {% endif %}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Client" %}</dt>
+                                    <dd class="text-right text-sm {% if employment_extra.client_name %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ employment_extra.client_name|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Client Location" %}</dt>
+                                    <dd class="text-right text-sm {% if employment_extra.client_location %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ employment_extra.client_location|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Duration of the Project" %}</dt>
+                                    <dd class="text-right text-sm {% if employment_extra.project_duration %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ employment_extra.project_duration|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
+
+        <!-- Education -->
+        <section>
+            <div class="overflow-hidden rounded-xl border border-[#ebebeb]">
+                <div class="flex items-center justify-between bg-[#f3f3f3] px-3 py-3">
+                    <h3 class="text-sm font-semibold text-[#333]">{% trans "Education" %}</h3>
+                </div>
+                <div class="bg-white px-3 py-3">
+                    <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                        <dl>
+                            <div class="flex items-baseline justify-between gap-3 py-2">
+                                <dt class="text-sm font-medium text-color-600">{% trans "School" %}</dt>
+                                <dd class="text-right text-sm {% if education.school %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                    {{ education.school|default:_("Not set") }}
+                                </dd>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-3 py-2">
+                                <dt class="text-sm font-medium text-color-600">{% trans "Secondary School" %}</dt>
+                                <dd class="text-right text-sm {% if education.secondary_school %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                    {{ education.secondary_school|default:_("Not set") }}
+                                </dd>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-3 py-2">
+                                <dt class="text-sm font-medium text-color-600">{% trans "UG" %}</dt>
+                                <dd class="text-right text-sm {% if education.ug %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                    {{ education.ug|default:_("Not set") }}
+                                </dd>
+                            </div>
+                        </dl>
+                        <dl>
+                            <div class="flex items-baseline justify-between gap-3 py-2">
+                                <dt class="text-sm font-medium text-color-600">{% trans "PG" %}</dt>
+                                <dd class="text-right text-sm {% if education.pg %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                    {{ education.pg|default:_("Not set") }}
+                                </dd>
+                            </div>
+                            <div class="flex items-baseline justify-between gap-3 py-2">
+                                <dt class="text-sm font-medium text-color-600">{% trans "Certifications" %}</dt>
+                                <dd class="text-right text-sm {% if education.certifications %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                    {{ education.certifications|default:_("Not set") }}
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ID Proof -->
+        {% if can_view_sensitive %}
+            <section>
+                <div class="overflow-hidden rounded-xl border border-[#ebebeb]">
+                    <div class="flex items-center justify-between bg-[#f3f3f3] px-3 py-3">
+                        <h3 class="text-sm font-semibold text-[#333]">{% trans "ID Proof" %}</h3>
+                    </div>
+                    <div class="bg-white px-3 py-3">
+                        <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+                            <dl>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Aadhaar" %}</dt>
+                                    <dd class="text-right text-sm {% if id_proof.aadhaar_number %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ id_proof.aadhaar_number|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "PAN" %}</dt>
+                                    <dd class="text-right text-sm {% if id_proof.pan_number %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ id_proof.pan_number|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Passport Number" %}</dt>
+                                    <dd class="text-right text-sm {% if id_proof.passport_number %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ id_proof.passport_number|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Passport First Name" %}</dt>
+                                    <dd class="text-right text-sm {% if id_proof.passport_first_name %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ id_proof.passport_first_name|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Passport Last Name" %}</dt>
+                                    <dd class="text-right text-sm {% if id_proof.passport_last_name %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ id_proof.passport_last_name|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Passport Nationality" %}</dt>
+                                    <dd class="text-right text-sm {% if id_proof.passport_nationality %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ id_proof.passport_nationality|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                            </dl>
+                            <dl>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Passport DOB" %}</dt>
+                                    <dd class="text-right text-sm dateformat_changer {% if id_proof.passport_dob %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ id_proof.passport_dob|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Place of Birth" %}</dt>
+                                    <dd class="text-right text-sm {% if id_proof.passport_place_of_birth %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ id_proof.passport_place_of_birth|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Place of Issue" %}</dt>
+                                    <dd class="text-right text-sm {% if id_proof.passport_place_of_issue %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ id_proof.passport_place_of_issue|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Date of Issue" %}</dt>
+                                    <dd class="text-right text-sm dateformat_changer {% if id_proof.passport_date_of_issue %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ id_proof.passport_date_of_issue|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                                <div class="flex items-baseline justify-between gap-3 py-2">
+                                    <dt class="text-sm font-medium text-color-600">{% trans "Date of Expiry" %}</dt>
+                                    <dd class="text-right text-sm dateformat_changer {% if id_proof.passport_date_of_expiry %}font-medium text-dark-500{% else %}italic text-dark-100{% endif %}">
+                                        {{ id_proof.passport_date_of_expiry|default:_("Not set") }}
+                                    </dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        {% endif %}
 
         <!-- Bank Information -->
         {% if perms.employee.view_employeebankdetails or request.user == employee.employee_user_id %}

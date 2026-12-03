@@ -101,6 +101,7 @@ INSTALLED_APPS = [
     "horilla_dbtemplate",
     "horilla_tour",
     "master_import",
+    "custom_hr",
 ]
 
 # ========================================
