@@ -276,3 +276,24 @@ class CustomHrExtensionTests(TestCase):
         initial_count = LeaveType.objects.count()
         _seed_migration.seed_default_leave_types(apps, None)
         self.assertEqual(LeaveType.objects.count(), initial_count)
+
+    def test_apply_secure_defaults_plain_http_vs_https(self):
+        import os
+        from unittest.mock import patch
+
+        import environ
+
+        from horilla.settings.security import apply_secure_defaults
+
+        env = environ.Env()
+        with patch.dict(os.environ, {"SECURE_SSL_REDIRECT": "0"}, clear=True):
+            plain_http = apply_secure_defaults(env, debug=False)
+        self.assertFalse(plain_http["SESSION_COOKIE_SECURE"])
+        self.assertFalse(plain_http["CSRF_COOKIE_SECURE"])
+        self.assertFalse(plain_http["SECURE_SSL_REDIRECT"])
+
+        with patch.dict(os.environ, {"SECURE_SSL_REDIRECT": "1"}, clear=True):
+            https_cfg = apply_secure_defaults(env, debug=False)
+        self.assertTrue(https_cfg["SESSION_COOKIE_SECURE"])
+        self.assertTrue(https_cfg["CSRF_COOKIE_SECURE"])
+        self.assertTrue(https_cfg["SECURE_SSL_REDIRECT"])

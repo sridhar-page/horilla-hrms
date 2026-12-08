@@ -71,16 +71,22 @@ def apply_secure_defaults(env, debug: bool) -> dict:
     """
     Return Django security-related settings for non-DEBUG deployments.
 
-    SECURE_SSL_REDIRECT / HSTS stay off unless SECURE_SSL_REDIRECT=true so
-    plain-HTTP Docker + nginx :80 installs keep working.
+    SECURE_SSL_REDIRECT / HSTS and Secure-flagged cookies stay off unless
+    SECURE_SSL_REDIRECT=true (or explicitly enabled via env) so plain-HTTP
+    Docker + nginx :80 installs keep working.
     """
+    secure_ssl_redirect = env.bool("SECURE_SSL_REDIRECT", default=False)
     settings = {
-        "SESSION_COOKIE_SECURE": True,
-        "CSRF_COOKIE_SECURE": True,
+        "SESSION_COOKIE_SECURE": env.bool(
+            "SESSION_COOKIE_SECURE", default=secure_ssl_redirect
+        ),
+        "CSRF_COOKIE_SECURE": env.bool(
+            "CSRF_COOKIE_SECURE", default=secure_ssl_redirect
+        ),
         "SECURE_CONTENT_TYPE_NOSNIFF": True,
         "SECURE_REFERRER_POLICY": "strict-origin-when-cross-origin",
         "SECURE_PROXY_SSL_HEADER": ("HTTP_X_FORWARDED_PROTO", "https"),
-        "SECURE_SSL_REDIRECT": env.bool("SECURE_SSL_REDIRECT", default=False),
+        "SECURE_SSL_REDIRECT": secure_ssl_redirect,
     }
     if settings["SECURE_SSL_REDIRECT"]:
         settings["SECURE_HSTS_SECONDS"] = env.int(
